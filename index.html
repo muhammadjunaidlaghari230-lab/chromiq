@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="CHROMIQ">
+<meta property="og:description" content="Colour picker, palette and gradient studio.">
+<meta name="theme-color" content="#eef0f3">
+<meta name="description" content="CHROMIQ — a professional colour picker, palette and gradient studio.">
+<meta name="author" content="Junaid Laghari">
+<title>CHROMIQ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M30 10a14 14 0 1 0 0 20' fill='none' stroke='%238b5cf6' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+:root{--bg:#eef0f3;--card:#fff;--ink:#16181d;--mute:#687080;--line:#d8dce4;--c:#4b63e6;--on:#fff;--shadow:0 9px 28px -22px #10182855;color-scheme:light}
+:root[data-theme=dark]{--bg:#17191f;--card:#20232b;--ink:#eef0f4;--mute:#a3a9b8;--line:#343945;--shadow:0 12px 32px -22px #000;color-scheme:dark}
+*{box-sizing:border-box;margin:0} [hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--mute);text-decoration:none}a:hover{color:var(--ink)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;flex-wrap:wrap}
+.logo{font-size:1.48rem;font-weight:800;letter-spacing:-1.05px;display:flex;align-items:center;gap:10px;color:var(--ink);white-space:nowrap}
+.logo-mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,#111827,#20283b);display:grid;place-items:center;box-shadow:0 5px 14px #18223a24,inset 0 0 0 1px #ffffff18;overflow:hidden}
+.logo-mark svg{width:29px;height:29px;display:block}
+.logo-word{display:inline-flex;align-items:baseline;gap:0}
+.logo-word .q{background:linear-gradient(110deg,#ff4d6d 5%,#ff9f1c 28%,#f9df45 45%,#36c98f 62%,#3288ff 80%,#a855f7 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.logo-word .studio{font-size:.56rem;letter-spacing:1.7px;font-weight:700;color:var(--mute);display:block;line-height:1.1;margin-top:2px}
+nav{display:flex;gap:17px;align-items:center;flex-wrap:wrap}
+nav a{font-size:13px;font-weight:600}
+.hero{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;min-width:0;box-shadow:var(--shadow)}
+h1{font-size:1.5rem;line-height:1.2;margin-bottom:14px;letter-spacing:-.5px}
+h2{font-size:1.15rem;margin-bottom:12px;letter-spacing:-.25px}
+#sv{position:relative;height:260px;border-radius:10px;touch-action:none;cursor:crosshair;overflow:hidden}
+#dot{position:absolute;width:21px;height:21px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000,0 2px 8px #0008;transform:translate(-50%,-50%);pointer-events:none}
+#hue{width:100%;margin:18px 0;height:16px;appearance:none;border-radius:8px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);cursor:pointer}
+#hue::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #222;box-shadow:0 2px 5px #0003}
+#hue::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #222}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input[type=text],select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
+button{cursor:pointer;font-weight:600;transition:border-color .15s,filter .15s,transform .15s}
+button:hover{border-color:var(--c);filter:brightness(1.04)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #6688ff;outline-offset:2px}
+#hex{flex:1;min-width:110px;text-transform:uppercase;font-weight:700}
+.chip{background:var(--c);color:var(--on);border-radius:15px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-width:0;min-height:100%;transition:background .15s}
+#big{font-size:clamp(3rem,8vw,5.5rem);font-weight:800;line-height:1;letter-spacing:-.045em;overflow-wrap:anywhere}
+.codes{display:grid;gap:8px}
+.codes button{display:flex;justify-content:space-between;align-items:center;background:transparent;color:inherit;border-color:currentColor;gap:10px;text-align:left}
+.codes button:hover{background:#ffffff16}
+.codes button span:first-child{font-size:11px;letter-spacing:.8px;font-weight:800;opacity:.8}
+.codes button span:nth-child(2){overflow-wrap:anywhere;text-align:right;font-size:13px}
+section.panel{margin-top:20px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.strip button{min-width:0;height:96px;border:0;border-radius:9px;padding:8px 4px;display:flex;align-items:flex-end;justify-content:center;font-size:.76rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1px #0000000d}
+.strip button:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sample{border-radius:9px;padding:17px;margin-bottom:9px;background:var(--c);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sample b{font-size:12px;white-space:nowrap}
+#saved{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+#saved button{width:48px;height:48px;padding:0;border-radius:10px;border:2px solid var(--card);outline:1px solid var(--line)}
+#saved button:hover{transform:scale(1.06)}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50% 8px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;max-width:90vw;z-index:20;font-size:13px;font-weight:700}
+#toast.show{opacity:1;translate:-50% 0}
+textarea{width:100%;min-height:140px;resize:vertical;font:13px/1.5 ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px}
+#cv{display:block;max-width:100%;max-height:520px;margin:12px auto;border-radius:9px;cursor:crosshair;touch-action:manipulation}
+input[type=file]{max-width:100%;font-size:13px}
+input[type=color]{width:48px;height:42px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:3px}
+#grad{height:125px;border-radius:10px;margin-bottom:13px;border:1px solid var(--line)}
+#angle{flex:1;min-width:120px;accent-color:var(--c)}
+#manual{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;max-width:520px;margin:auto;box-shadow:0 12px 45px #0004}
+#manual textarea{min-height:70px}
+#manual button{margin-top:8px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+dialog{margin:auto;width:min(620px,92vw);max-height:85vh;overflow:auto;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#080b14aa}
+dialog h2{margin:0 0 12px}
+dialog h3{font-size:1rem;margin:16px 0 4px}
+dialog p{color:var(--mute);font-size:13px;margin-bottom:8px}
+.x{float:right;margin:-8px -8px 8px 12px;padding:5px 12px}
+#gradcode{overflow-wrap:anywhere;color:var(--mute);font-size:13px;margin-top:10px}
+#main-colours{margin-top:12px}
+#main-colours .strip{display:contents}
+#main-colours button{min-width:88px;flex:1 1 88px}
+#vision .strip button{height:82px}
+.footer-note{color:var(--mute);font-size:12px}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.strip{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}.strip button{height:78px}nav{gap:11px}nav a{font-size:12px}.chip{min-height:250px}}
+@media(max-width:520px){.wrap{padding:0 13px}header,footer{padding-block:15px}.logo{font-size:1.3rem}nav{gap:8px}nav a{font-size:11px}nav button{padding:7px 9px;font-size:11px}.panel{padding:15px;border-radius:13px}#sv{height:225px}#big{font-size:clamp(2.8rem,13vw,4rem)}.chip{padding:19px;min-height:235px}.two{gap:0}.sample{padding:13px}.sample b{font-size:11px}.strip{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}.strip button{height:72px;font-size:11px}#saved button{width:43px;height:43px}.row button{padding:9px 10px;font-size:12px}#hex{font-size:13px}footer{align-items:flex-start}}
+.logo{font-size:1.25rem;letter-spacing:.04em;gap:8px}
+button,select,input[type=text]{min-height:42px}
+input[type=range]{touch-action:pan-y;min-height:28px}
+#alpha{width:100%;accent-color:var(--c);margin-bottom:10px}
+.item{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.item .sw{width:42px;padding:0}
+.chip{min-width:0}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.wrap{padding-inline:14px}.panel{padding:16px}header nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{white-space:nowrap;padding:10px 0}nav button{flex:none}#sv{height:230px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#codes button::after,#harmony button::after,#shades button::after,#sim button::after,#main-colours button::after,#gcopy::after,#xcopy::after,#copyh::after,#copys::after,#share::after,#big::after,.cp::after{content:"";display:inline-block;width:15px;height:15px;flex:none;margin-left:7px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H3V3h12v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H3V3h12v2'/%3E%3C/svg%3E") center/contain no-repeat}
+#codes button.done::after,#harmony button.done::after,#shades button.done::after,#sim button.done::after,#main-colours button.done::after,#gcopy.done::after,#xcopy.done::after,#copyh.done::after,#copys.done::after,#share.done::after,#big.done::after,.cp.done::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") center/contain no-repeat}
+#codes button span:nth-child(2){margin-left:auto}
+.strip button{flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+#main-colours button{min-width:104px;min-height:48px}
+#big{cursor:pointer}#big::after{width:24px;height:24px;margin-left:12px;vertical-align:4px}
+footer.wrap{flex-direction:column;align-items:stretch;gap:16px;border-top:1px solid var(--line);margin-top:20px}
+.own{text-align:center;display:grid}.own b{font-size:1.05rem}.own span{font-size:13px;color:var(--mute)}
+.legal{display:flex;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="logo" role="img" aria-label="CHROMIQ"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true"><linearGradient id="lg" x1="34" y1="6" x2="30" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#ff3d6e"/><stop offset=".25" stop-color="#ffab1f"/><stop offset=".5" stop-color="#22c58b"/><stop offset=".75" stop-color="#2b8cff"/><stop offset="1" stop-color="#9b4dff"/></linearGradient><path d="M31 9A15 15 0 1 0 31 31" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/></svg><span>CHROMIQ</span></div>
+  <nav aria-label="Sections"><a href="#palette">Palette</a><a href="#contrast">Contrast</a><a href="#library">Saved</a><a href="#image">Image</a><a href="#gradient">Gradient</a><a href="#export">Export</a><a href="#vision">Vision</a><button id="theme" type="button">◐ Theme</button></nav>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div class="panel">
+      <h1>Pick a colour</h1>
+      <div id="sv" tabindex="0" role="application" aria-label="Saturation and brightness. Use arrow keys."><div id="dot"></div></div>
+      <input id="hue" type="range" min="0" max="359" value="226" aria-label="Hue">
+      <label for="alpha">Opacity <output id="aval">100%</output></label><input id="alpha" type="range" min="0" max="100" value="100">
+      <div class="row">
+        <button id="undo">Undo</button><button id="redo">Redo</button><button id="fav">★ Favorite</button>
+        <input id="hex" type="text" maxlength="7" aria-label="HEX code" value="#4B63D6">
+        <button id="rand" type="button">Random</button>
+        <button id="save" type="button">Save colour</button>
+        <button id="drop" type="button" hidden>Pick from screen</button>
+        <button id="share" type="button">Share link</button>
+      </div>
+    </div>
+    <div class="chip" id="chip">
+      <div id="big" role="button" tabindex="0" title="Copy HEX">#4B63D6</div>
+      <div class="codes" id="codes"></div>
+    </div>
+  </div>
+  <section class="panel" id="palette">
+    <h2>Matching palette</h2>
+    <select id="mode" aria-label="Palette type"><option value="0,30,180,210,330">Mixed</option><option value="0,30,60,90,120">Analogous</option><option value="0,180">Complementary</option><option value="0,150,210">Split complementary</option><option value="0,120,240">Triadic</option><option value="0,90,180,270">Tetradic</option><option value="0,45,180,225">Square</option></select>
+    <div class="strip" id="harmony"></div><div class="item"><button id="copyh">Copy palette</button><button id="copys">Copy tints and shades</button></div>
+    <h2 style="margin-top:22px">Tints and shades</h2><div class="strip" id="shades"></div>
+  </section>
+  <div class="two">
+    <section class="panel" id="contrast">
+      <h2>Text contrast</h2>
+      <div class="sample" style="color:#fff"><span>White text on your colour.</span><b id="cw"></b></div>
+      <div class="sample" style="color:#000"><span>Black text on your colour.</span><b id="cb"></b></div>
+      <div class="item"><label>Text <input type="color" id="fg" value="#ffffff"></label><label>Background <input type="color" id="bg" value="#1f2a6b"></label></div><div class="sample" id="custom"><span>Sample text</span><b id="cr"></b></div>
+      <p class="footer-note">WCAG 2.1 · AA 4.5:1 · AAA 7:1 · Large text 3:1</p>
+    </section>
+    <section class="panel" id="library">
+      <h2>Saved colours</h2>
+      <div class="item"><input type="text" id="search" placeholder="Search HEX or palette" aria-label="Search saved"><select id="filter" aria-label="Filter"><option value="all">All</option><option value="fav">Favorites</option></select></div>
+      <p id="empty" class="footer-note"></p><div id="saved"></div>
+      <h2 style="margin-top:18px">My palettes</h2>
+      <div class="item"><input type="text" id="pname" placeholder="Palette name" maxlength="30" aria-label="Palette name"><button id="pnew">Create from matching colours</button></div>
+      <div id="pals"></div>
+      <div class="item"><button id="pexp">Export file</button><button id="pimp">Import file</button><input type="file" id="pfile" accept=".json,application/json" hidden><button id="clear">Clear saved colours</button></div>
+    </section>
+  </div>
+  <section class="panel" id="image">
+    <h2>Pick from an image</h2>
+    <input id="file" type="file" accept="image/*" aria-label="Choose an image">
+    <canvas id="cv" hidden></canvas>
+    <p id="ihint" class="footer-note" style="margin-top:9px">Choose an image, then tap it to pick a colour. Image processing stays on your device.</p>
+    <div class="row" id="main-colours"></div>
+  </section>
+  <section class="panel" id="gradient">
+    <h2>Gradient maker</h2>
+    <div id="grad"></div>
+    <div class="row">
+      <span id="stops" class="row"></span><button id="addstop">Add stop</button>
+      <input type="range" id="angle" min="0" max="360" value="90" aria-label="Angle">
+      <output id="deg">90°</output><button id="usec" type="button">Start from current colour</button>
+      <button id="gcopy" type="button">Copy CSS</button>
+    </div>
+    <p id="gradcode"></p>
+  </section>
+  <section class="panel" id="export">
+    <h2>Export palette</h2>
+    <textarea id="out" readonly aria-label="Exported code"></textarea>
+    <div class="row"><button id="xcss" type="button">CSS variables</button><button id="xjson" type="button">JSON</button><button id="xcsv">CSV</button><button id="xcopy" type="button">Copy export</button></div>
+  </section>
+  <section class="panel" id="vision">
+    <h2>Colour vision preview</h2>
+    <p class="footer-note" style="margin-bottom:10px">An approximate simulation of how your selected colour may appear with different types of colour vision.</p>
+    <div class="strip" id="sim"></div>
+  </section>
+</main>
+<p class="wrap footer-note" style="margin-top:14px">Shortcuts: R random, S save, F favorite, C copy HEX, Z undo, Y redo.</p>
+<footer class="wrap"><div class="own"><b>© 2026 Junaid Laghari</b><span>Owner of CHROMIQ</span></div><div class="legal"><button id="privacy-open" type="button">Privacy Policy</button><button id="terms-open" type="button">Terms of Use</button></div></footer>
+<dialog id="privacy" aria-labelledby="privacy-title">
+  <form method="dialog" class="x"><button aria-label="Close">×</button></form>
+  <h2 id="privacy-title">Privacy Policy</h2>
+  <p>Last updated: 31 December 2026. CHROMIQ has no accounts, advertising or analytics built into this page.</p>
+  <h3>Stored in your browser</h3><p>Your saved colours, favourites, palettes and theme preference are stored in this browser’s local storage. This tool does not send them to a server. Use “Clear saved colours” or each palette’s Delete button to remove them, or clear browser site data.</p>
+  <h3>Images and clipboard</h3><p>Images you select are processed on your device and are not uploaded by this tool. Clipboard writing happens only when you ask to copy a value.</p>
+  <h3>Third parties</h3><p>If the optional Google font is loaded, Google may receive technical connection details. Your website host may also process standard access logs.</p>
+  <h3>Share links</h3><p>A share link contains the selected colour code. Anyone with the link can view that colour.</p>
+</dialog>
+<dialog id="terms" aria-labelledby="terms-title">
+  <form method="dialog" class="x"><button aria-label="Close">×</button></form>
+  <h2 id="terms-title">Terms of Use</h2>
+  <p>CHROMIQ is owned by Junaid Laghari.</p>
+  <p>Last updated: 31 December 2026. CHROMIQ is provided as a free colour utility for personal and commercial design workflows.</p>
+  <h3>Accuracy</h3><p>Colour codes, contrast results, CMYK values and colour vision previews are practical guides. Displays, printers and colour profiles differ; verify critical work independently.</p>
+  <h3>Your content</h3><p>You are responsible for having the right to use any image selected for local colour extraction.</p>
+  <h3>No warranty</h3><p>The tool is provided “as is”, without warranties to the extent permitted by applicable law.</p>
+</dialog>
+<div id="manual" class="panel" hidden><p>Copy was blocked here. Long-press or press Ctrl+C to copy:</p><textarea id="mtext" readonly></textarea><button type="button" id="manualClose">Close</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let h=226,s=.76,v=.84,al=1,lib={colors:[],palettes:[]},stops=['#4b63d6','#e0529c'],hist=[],pos=-1,htimer,fmt='css',toastTimer;
+const clamp=x=>Math.max(0,Math.min(1,x));
+function rgb(h,s,v){return [5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))})}
+const toHex=a=>'#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('').toUpperCase();
+function hexToHsv(x){const [r,g,b]=x.slice(1).match(/../g).map(p=>parseInt(p,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let hh=0;if(d){if(max===r)hh=60*(((g-b)/d)%6);else if(max===g)hh=60*((b-r)/d+2);else hh=60*((r-g)/d+4)}h=(hh+360)%360;s=max?d/max:0;v=max}
+function hsl(c){let [r,g,b]=c.map(x=>x/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;let hh=0,ss=0;if(d){ss=d/(1-Math.abs(2*l-1));if(max===r)hh=60*(((g-b)/d)%6);else if(max===g)hh=60*((b-r)/d+2);else hh=60*((r-g)/d+4)}return `hsl(${Math.round((hh+360)%360)}, ${Math.round(ss*100)}%, ${Math.round(l*100)}%)`}
+function lum(a){const [r,g,b]=a.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1600)}
+async function copy(t){const el=document.activeElement,box=document.createElement('textarea');let ok=false;box.value=t;box.readOnly=true;box.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';(document.querySelector('dialog[open]')||document.body).append(box);box.focus({preventScroll:true});box.select();box.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}box.remove();if(el&&el.focus)el.focus({preventScroll:true});if(!ok)try{await navigator.clipboard.writeText(t);ok=true}catch(e){}if(ok){$('manual').hidden=true;toast('Copied ✓');if(el&&el!==document.body){el.classList.add('done');setTimeout(()=>el.classList.remove('done'),1200)}}else{$('manual').hidden=false;$('mtext').value=t;$('mtext').focus();$('mtext').select()}}
+function setHex(x){let z=x.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(z))z=z.split('').map(a=>a+a).join('');if(!/^[0-9a-f]{6}$/i.test(z))return false;hexToHsv('#'+z);render();return true}
+function swatch(box,hex,label,copyMode=true){const b=document.createElement('button');b.type='button';b.style.background=hex;b.style.color=lum(hex.slice(1).match(/../g).map(p=>parseInt(p,16)))>.18?'#000':'#fff';b.textContent=label?hex:'';b.title=b.setAttribute('aria-label',hex);b.onclick=()=>copyMode?copy(hex):setHex(hex);box.append(b)}
+function renderPalette(c){$('harmony').replaceChildren();$('mode').value=$('mode').value||'0,30,180,210,330';$('mode').value.split(',').map(Number).forEach(d=>swatch($('harmony'),toHex(rgb((h+d)%360,s,v)),true));$('shades').replaceChildren();[.85,.68,.5,.32,.16,0,-.16,-.32,-.5,-.68].forEach(m=>swatch($('shades'),toHex(c.map(x=>Math.round(m>=0?x+(255-x)*m:x*(1+m)))),true))}
+function renderContrast(c){const w=ratio(c,[255,255,255]),b=ratio(c,[0,0,0]);const label=x=>`${x.toFixed(2)}:1 · ${x>=7?'AAA':x>=4.5?'AA':x>=3?'Large AA':'Fail'}`;$('cw').textContent=label(w);$('cb').textContent=label(b)}
+function renderSim(c){const lin=c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}),mats={Normal:[1,0,0,0,1,0,0,0,1],Protanopia:[.152,.053,-.205,.115,.786,.099,-.004,-.048,1.052],Deuteranopia:[.367,.861,-.228,.28,.673,.047,-.012,.043,.969],Tritanopia:[1.256,-.077,-.179,-.078,.931,.148,.005,.691,.304],Achromatopsia:[.2126,.7152,.0722,.2126,.7152,.0722,.2126,.7152,.0722]};$('sim').replaceChildren();for(const [name,m] of Object.entries(mats)){const a=[0,3,6].map(i=>{const x=clamp(m[i]*lin[0]+m[i+1]*lin[1]+m[i+2]*lin[2]);return Math.round(255*(x<=.0031308?x*12.92:1.055*x**(1/2.4)-.055))});const hex=toHex(a),b=document.createElement('button');b.type='button';b.style.background=hex;b.style.color=lum(a)>.18?'#000':'#fff';b.textContent=name;b.title=name+' '+hex;b.onclick=()=>copy(hex);$('sim').append(b)}}
+function render(){const c=rgb(h,s,v),hex=toHex(c),L=lum(c);document.documentElement.style.setProperty('--c',hex);document.documentElement.style.setProperty('--on',L>.18?'#000':'#fff');$('sv').style.background=`linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent),hsl(${h} 100% 50%)`;$('dot').style.left=s*100+'%';$('dot').style.top=(1-v)*100+'%';$('hue').value=Math.round(h);$('big').textContent=hex;$('chip').style.background=hex;$('chip').style.color=L>.18?'#000':'#fff';if(document.activeElement!==$('hex'))$('hex').value=hex;renderCodes(c,hex);renderPalette(c);renderContrast(c);renderSim(c);renderExport();paintAlpha(c);clearTimeout(htimer);htimer=setTimeout(record,350)}
+function pick(e){const r=$('sv').getBoundingClientRect();s=clamp((e.clientX-r.left)/r.width);v=1-clamp((e.clientY-r.top)/r.height);render()}
+$('sv').onpointerdown=e=>{$('sv').setPointerCapture(e.pointerId);pick(e)};$('sv').onpointermove=e=>{if($('sv').hasPointerCapture(e.pointerId))pick(e)};
+$('sv').onkeydown=e=>{const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,.02],ArrowDown:[0,-.02]}[e.key];if(!d)return;e.preventDefault();s=clamp(s+d[0]);v=clamp(v+d[1]);render()};
+$('hue').oninput=e=>{h=+e.target.value;render()};$('hex').onchange=e=>{if(!setHex(e.target.value)){toast('Enter a valid HEX code');e.target.value=$('big').textContent}};$('hex').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('rand').onclick=()=>setHex(toHex([0,0,0].map(()=>Math.floor(Math.random()*256))));
+$('mode').onchange=render;
+const cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);img.onerror=()=>{URL.revokeObjectURL(url);toast('Could not open image')};img.onload=()=>{const k=Math.min(1,1100/img.width,600/img.height);cv.width=Math.max(1,Math.round(img.width*k));cv.height=Math.max(1,Math.round(img.height*k));cv.hidden=false;cx.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);const d=cx.getImageData(0,0,cv.width,cv.height).data,bins=new Map();for(let i=0;i<d.length;i+=20){if(d[i+3]<128)continue;const key=[d[i]>>5,d[i+1]>>5,d[i+2]>>5].join('-'),a=bins.get(key)||[0,0,0,0];a[0]+=d[i];a[1]+=d[i+1];a[2]+=d[i+2];a[3]++;bins.set(key,a)}$('main-colours').replaceChildren();[...bins.values()].sort((a,b)=>b[3]-a[3]).map(a=>a.slice(0,3).map(n=>n/a[3])).reduce((k,c)=>k.length<7&&k.every(o=>Math.hypot(...o.map((n,i)=>n-c[i]))>45)?[...k,c]:k,[]).forEach(c=>swatch($('main-colours'),toHex(c),true));button($('main-colours'),'Copy all',()=>copy([...$('main-colours').children].map(x=>x.title).filter(Boolean).join(', ')));$('ihint').textContent='Tap the image to sample a pixel. Main colour estimates are shown below.';toast('Image processed locally')};img.src=url;e.target.value=''};
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=Math.max(0,Math.min(cv.width-1,Math.floor((e.clientX-r.left)*cv.width/r.width))),y=Math.max(0,Math.min(cv.height-1,Math.floor((e.clientY-r.top)*cv.height/r.height))),d=cx.getImageData(x,y,1,1).data;if(d[3]<128)return toast('Transparent pixel');setHex(toHex([d[0],d[1],d[2]]));toast('Image colour selected')};
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('chromiq-theme',t)}catch(e){}}try{const t=localStorage.getItem('chromiq-theme');if(t)theme(t)}catch(e){}$('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');theme(cur==='dark'?'light':'dark')};
+if(window.EyeDropper){$('drop').hidden=false;$('drop').onclick=async()=>{try{setHex((await new EyeDropper().open()).sRGBHex)}catch(e){}}}
+$('privacy-open').onclick=()=>$('privacy').showModal();$('terms-open').onclick=()=>$('terms').showModal();$('manualClose').onclick=()=>{$('manual').hidden=true};
+
+const HEX=/^#[0-9a-f]{6}$/i,parts=x=>x.slice(1).match(/../g).map(p=>parseInt(p,16));
+const cur=()=>$('big').textContent,list=id=>[...$(id).children].map(x=>x.title);
+function clean(d){const ok=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&HEX.test(x)).map(x=>x.toUpperCase()).slice(0,60);
+return{colors:(Array.isArray(d&&d.colors)?d.colors:[]).filter(c=>c&&HEX.test(c.hex)).map(c=>({hex:c.hex.toUpperCase(),fav:!!c.fav})).slice(0,200),palettes:(Array.isArray(d&&d.palettes)?d.palettes:[]).filter(p=>p&&ok(p.colors).length).map(p=>({name:String(p.name||'Palette').slice(0,30),colors:ok(p.colors)})).slice(0,50)}}
+try{const d=localStorage.getItem('chromiq-library');lib=clean(d?JSON.parse(d):{colors:JSON.parse(localStorage.getItem('chromiq-colours')||'[]').map(hex=>({hex}))})}catch(e){}
+function button(box,text,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(label)b.setAttribute('aria-label',label);if(/^Copy/.test(text))b.className='cp';b.onclick=fn;box.append(b);return b}
+function sw(box,hex){const b=button(box,'',()=>setHex(hex),'Select '+hex);b.style.background=hex;b.className='sw';b.title=hex}
+function renderSaved(){try{localStorage.setItem('chromiq-library',JSON.stringify(lib))}catch(e){toast('Browser storage is unavailable')}
+const q=$('search').value.trim().toLowerCase(),fo=$('filter').value==='fav';$('saved').replaceChildren();
+const shown=lib.colors.filter(c=>(!fo||c.fav)&&c.hex.toLowerCase().includes(q));
+shown.forEach(c=>{const g=document.createElement('span');g.className='item';sw(g,c.hex);button(g,'',()=>copy(c.hex),'Copy '+c.hex).className='cp';button(g,c.fav?'★':'☆',()=>{c.fav=!c.fav;renderSaved()},'Toggle favorite '+c.hex);button(g,'×',()=>{lib.colors=lib.colors.filter(x=>x!==c);renderSaved()},'Delete '+c.hex);$('saved').append(g)});
+$('empty').textContent=shown.length?'':lib.colors.length?'No saved colours match.':'Press “Save colour” to keep one here.';
+$('pals').replaceChildren();lib.palettes.filter(p=>(p.name+p.colors.join()).toLowerCase().includes(q)).forEach(p=>{const d=document.createElement('div');d.className='item';const n=document.createElement('b');n.textContent=p.name;n.style.width='100%';d.append(n);p.colors.forEach(x=>sw(d,x));
+button(d,'Add current',()=>{if(!p.colors.includes(cur()))p.colors.push(cur());renderSaved()});button(d,'Remove current',()=>{p.colors=p.colors.filter(x=>x!==cur());if(!p.colors.length)lib.palettes=lib.palettes.filter(x=>x!==p);renderSaved()});button(d,'Copy',()=>copy(p.colors.join(', ')));button(d,'Rename',()=>{const v=$('pname').value.trim();if(!v)return toast('Type the new name in Palette name');p.name=v;renderSaved()});button(d,'Delete',()=>{lib.palettes=lib.palettes.filter(x=>x!==p);renderSaved()});$('pals').append(d)})}
+function save(fav){let c=lib.colors.find(x=>x.hex===cur());if(!c){c={hex:cur(),fav:false};lib.colors.unshift(c)}if(fav)c.fav=true;renderSaved();toast(fav?'Added to favorites':'Colour saved')}
+$('save').onclick=()=>save();$('fav').onclick=()=>save(true);$('clear').onclick=()=>{if($('clear').dataset.sure){lib.colors=[];renderSaved();delete $('clear').dataset.sure;$('clear').textContent='Clear saved colours'}else{$('clear').dataset.sure=1;$('clear').textContent='Tap again to clear';setTimeout(()=>{delete $('clear').dataset.sure;$('clear').textContent='Clear saved colours'},3000)}};
+$('search').oninput=$('filter').onchange=renderSaved;
+$('pnew').onclick=()=>{lib.palettes.unshift({name:$('pname').value.trim()||'Palette '+(lib.palettes.length+1),colors:[...new Set(list('harmony'))]});$('pname').value='';renderSaved()};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('pexp').onclick=()=>download('chromiq-palettes.json',JSON.stringify(lib,null,2));$('pimp').onclick=()=>$('pfile').click();
+$('pfile').onchange=async e=>{try{const d=clean(JSON.parse(await e.target.files[0].text()));if(!d.colors.length&&!d.palettes.length)throw 0;d.colors.forEach(c=>{if(!lib.colors.some(x=>x.hex===c.hex))lib.colors.push(c)});lib.palettes.push(...d.palettes.filter(p=>!lib.palettes.some(x=>JSON.stringify(x)===JSON.stringify(p))));renderSaved();toast('Palettes imported')}catch(x){toast('That file has no CHROMIQ colours')}e.target.value=''};
+function renderCodes(c,hex){const[r,g,b]=c,k=1-Math.max(...c)/255,cm=k===1?[0,0,0,100]:c.map(x=>Math.round((1-x/255-k)/(1-k)*100)).concat(Math.round(k*100)),rgba=`rgba(${r}, ${g}, ${b}, ${al})`;$('codes').replaceChildren();
+[['HEX',hex],['RGB',`rgb(${r}, ${g}, ${b})`],['RGBA',rgba],['HSL',hsl(c)],['HSV',`hsv(${Math.round(h)}°, ${Math.round(s*100)}%, ${Math.round(v*100)}%)`],['CMYK',`cmyk(${cm.join('%, ')}%)`],['CSS',`color: ${al<1?rgba:hex};`]].forEach(([n,x])=>{const q=button($('codes'),'',()=>copy(x),'Copy '+n);for(const y of[n,x]){const z=document.createElement('span');z.textContent=y;q.append(z)}})}
+function paintAlpha(c){$('alpha').value=al*100;$('aval').textContent=Math.round(al*100)+'%';const mix=c.map(x=>x*al+255*(1-al));$('chip').style.background=`linear-gradient(rgba(${c},${al}),rgba(${c},${al})),#fff`;$('chip').style.color=lum(mix)>.18?'#000':'#fff'}
+$('alpha').oninput=e=>{al=e.target.value/100;render()};
+function record(){clearTimeout(htimer);const k=cur()+'|'+al;if(hist[pos]!==k){hist=hist.slice(0,pos+1).concat(k).slice(-100);pos=hist.length-1}$('undo').disabled=pos<1;$('redo').disabled=pos>=hist.length-1}
+function step(d){record();if(!hist[pos+d])return;pos+=d;const[x,a]=hist[pos].split('|');al=+a;setHex(x)}
+$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
+function renderExport(){const a=list('harmony'),b=list('shades'),base=cur(),rows=[['base',base],...a.map((x,i)=>['match-'+(i+1),x]),...b.map((x,i)=>['shade-'+(i+1),x])];$('out').value=fmt==='json'?JSON.stringify({base,matching:a,shades:b},null,2):fmt==='csv'?'name,hex,r,g,b\n'+rows.map(([n,x])=>[n,x,...parts(x)].join()).join('\n'):`:root {\n${rows.map(([n,x])=>`  --color-${n}: ${x};`).join('\n')}\n}`}
+for(const f of['css','json','csv'])$('x'+f).onclick=()=>{fmt=f;renderExport()};$('xcopy').onclick=()=>copy($('out').value);
+$('copyh').onclick=()=>copy(list('harmony').join(', '));$('copys').onclick=()=>copy(list('shades').join(', '));
+function grad(){const g=`linear-gradient(${$('angle').value}deg, ${stops.map((x,i)=>x+' '+Math.round(i/(stops.length-1)*100)+'%').join(', ')})`;$('grad').style.background=g;$('gradcode').textContent=`background: ${g};`;$('deg').textContent=$('angle').value+'°'}
+function renderStops(){$('stops').replaceChildren();stops.forEach((x,i)=>{const n=document.createElement('input');n.type='color';n.value=x;n.setAttribute('aria-label','Stop '+(i+1));n.oninput=()=>{stops[i]=n.value;grad()};$('stops').append(n);if(stops.length>2)button($('stops'),'×',()=>{stops.splice(i,1);renderStops()},'Remove stop '+(i+1))});grad()}
+$('angle').oninput=grad;$('addstop').onclick=()=>{if(stops.length<8){stops.push(cur().toLowerCase());renderStops()}};$('usec').onclick=()=>{stops[0]=cur().toLowerCase();renderStops()};
+function contrast(){const r=ratio(parts($('fg').value),parts($('bg').value)),p=n=>r>=n?'pass':'fail';$('custom').style.cssText=`color:${$('fg').value};background:${$('bg').value}`;$('cr').textContent=`${r.toFixed(2)}:1 · AA ${p(4.5)} · AAA ${p(7)} · Large AA ${p(3)}, AAA ${p(4.5)}`;$('cr').style.whiteSpace='normal'}
+$('fg').oninput=$('bg').oninput=contrast;
+$('share').onclick=()=>copy(location.href.split('#')[0]+'#c='+cur().slice(1)+(al<1?'&a='+al:''));
+function fromLink(){const m=/^#c=([0-9a-f]{6})(?:&a=([\d.]+))?$/i.exec(location.hash);if(m){al=m[2]?clamp(+m[2]||0):1;setHex(m[1])}}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const f={r:()=>$('rand').click(),s:()=>save(),f:()=>save(true),c:()=>copy(cur()),z:()=>step(-1),y:()=>step(1)}[e.key.toLowerCase()];if(f){e.preventDefault();f()}});
+$('big').onclick=()=>copy(cur());$('big').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();copy(cur())}};
+renderSaved();render();renderStops();contrast();fromLink();record();
+</script>
+</body>
+</html>
